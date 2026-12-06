@@ -29,29 +29,27 @@ namespace DebugMod
             return true;
         }
 
+        // OHK
         [HarmonyPatch(typeof(InGameEntity), "ChangeHealth", new Type[] { typeof(DamageReceiver) })]
         [HarmonyPrefix]
         private static bool PatchRequestDamage(InGameEntity __instance, ref DamageReceiver damageReceiver)
         {
-            if (__instance is EnemyInGameEntity enemy)
+            if (__instance is EnemyInGameEntity || __instance is BossInGameEntity)
             {
-                // 避免血量顯示為負數
-                float remainingHp = UnityEngine.Mathf.Max(0f, enemy.Health - damageReceiver.Result.Amount);
+                float max = __instance.GetMaxHealth();
+                float remainingHp = UnityEngine.Mathf.Max(0f, __instance.Health - damageReceiver.Result.Amount);
 
-                // 更新 UI 資訊
                 DebugInfoView.SetLastEnemyInfo(
-                    $"<color=red>[Hit]</color> {enemy.name}\n" +
-                    $"HP: {remainingHp:F0}/{enemy.MaximumHealth:F0} | Dmg: {damageReceiver.Result.Amount:F0}"
-                );
+                    $"<color=red>[Hit]</color> {__instance.name}\n" +
+                    $"HP: {remainingHp:F0}/{max:F0} | Dmg: {damageReceiver.Result.Amount:F0}");
 
                 if (DebugMod.IsOHKEnabeld.Value)
                 {
                     var playerEntity = Singleton<GameManager>.Instance?._playerStateMachine?.Entity;
-
                     if (playerEntity != null && damageReceiver.Sender.Source == playerEntity)
                     {
-                        // 秒殺：直接設為最大血量
-                        damageReceiver.Result.Amount = enemy.MaximumHealth;
+                        // 加上額外值,確保即使有 Defence 減免也能打光
+                        damageReceiver.Result.Amount = max + 1f;
                     }
                 }
             }
