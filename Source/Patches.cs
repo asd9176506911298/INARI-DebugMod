@@ -1,5 +1,6 @@
 ﻿using HarmonyLib;
 using System;
+using System.Collections;
 
 namespace DebugMod
 {
@@ -55,6 +56,106 @@ namespace DebugMod
                 }
             }
             return true;
+        }
+
+        // Skip Timeline 
+        // Intro 
+        [HarmonyPatch(typeof(TimelineModulePlayer), "Play")]
+        [HarmonyPrefix]
+        private static bool PatchTimelineModulePlayer(TimelineModulePlayer __instance)
+        {
+            if (!DebugMod.IsSkip.Value) return true;
+            //DebugMod.Logger.LogInfo($"[DebugMod] 偵測到 Timeline: {__instance.gameObject.name}，準備處理...");
+
+            // 2. 啟動協程（不論是不是 HUB 都進去，由協程內部判斷速度）
+            __instance.StartCoroutine(AutoSkipRoutine(__instance));
+
+            return true;
+        }
+
+        // --- Skip Timeline ---
+        private static IEnumerator AutoSkipRoutine(TimelineModulePlayer player)
+        {
+            yield return null;
+            if (player == null) yield break;
+
+            string name = player.gameObject.name;
+
+            // 特例排除
+            if (name.Contains("CUTSCENE_Captain_Simple") || name.Contains("CUTSCENE_Captain_Finish"))
+            {
+                yield break;
+            }
+
+            if (player.CanSkip)
+            {
+                player.pressedSkip = true;
+                player.keyHoldTimer = 2.0f;
+            }
+            else
+            {
+                player.SetPlaybackSpeed(100f);
+            }
+        }
+
+        // Enemy Dialogue Skip
+
+        private struct DialogueFlags
+        {
+            public bool StopOnComplete;
+            public bool AllowFullTextSkip;
+            public bool Changed;
+        }
+
+        [HarmonyPatch(typeof(DialogueClipBehaviour), "ProcessFrame")]
+        [HarmonyPrefix]
+        private static void PatchDialogueProcess(DialogueClipBehaviour __instance, out DialogueFlags __state)
+        {
+            __state = default;
+            if (!DebugMod.IsSkip.Value) return;
+
+            var data = __instance.DialogueData;
+            if (data == null) return;
+
+            __state = new DialogueFlags
+            {
+                StopOnComplete = data.StopOnComplete,
+                AllowFullTextSkip = data.AllowFullTextSkip,
+                Changed = true
+            };
+
+            data.StopOnComplete = false;
+            data.AllowFullTextSkip = false;   // 兩個都 false，StopsAtEnd 才會是 false
+        }
+
+        [HarmonyPatch(typeof(DialogueClipBehaviour), "ProcessFrame")]
+        [HarmonyPostfix]
+        private static void PatchDialogueProcessPost(DialogueClipBehaviour __instance, DialogueFlags __state)
+        {
+            if (!__state.Changed) return;
+
+            var data = __instance.DialogueData;
+            if (data == null) return;
+
+            data.StopOnComplete = __state.StopOnComplete;
+            data.AllowFullTextSkip = __state.AllowFullTextSkip;
+        }
+
+        [HarmonyPatch(typeof(DialogueClipBehaviour), "OnInput")]
+        [HarmonyPrefix]
+        private static bool PatchDialogueInput(DialogueClipBehaviour __instance)
+        {
+            if (!DebugMod.IsSkip.Value) return true;
+
+            var director = __instance.Director;
+            if (director != null)
+            {
+                director.time = __instance.EndTime;
+                director.Play();
+            }
+
+            Singleton<GameManager>.Instance?.DialogueManager?.EndDialogue(__instance);
+            return false;
         }
     }
 }

@@ -159,7 +159,7 @@ namespace DebugMod
                     _sb.AppendLine($"{DebugMod.NoDecreaseHpKey.Value} NoDecreaseHp: {(DebugMod.IsNoDecreaseHpEnabled.Value ? $"{green}ON{end}" : "OFF")}");
                     _sb.AppendLine($"{DebugMod.TeleportToSavePosKey.Value} TeleportToSavePos (LCtrl+{DebugMod.TeleportToSavePosKey.Value}: Save)");
                     _sb.AppendLine($"{DebugMod.OHKKey.Value} OHK: {(DebugMod.IsOHKEnabeld.Value ? $"{green}ON{end}" : "OFF")}");
-                    //_sb.AppendLine($"{DebugMod.ToggleSkipKey.Value} IsSkipCutScene: {(DebugMod.IsSkip.Value ? $"{green}ON{end}" : "OFF")}");
+                    _sb.AppendLine($"{DebugMod.ToggleSkipKey.Value} IsSkipCutScene: {(DebugMod.IsSkip.Value ? $"{green}ON{end}" : "OFF")}");
                     _sb.AppendLine($"{DebugMod.SaveStateKey.Value} SaveState");
                     _sb.AppendLine($"{DebugMod.LoadStateKey.Value} LoadState  (LCtrl+{DebugMod.LoadStateKey.Value}) IsResetScene: {(DebugMod.IsLoadStateResetScene.Value ? $"{green}ON{end}" : "OFF")}");
                     _sb.AppendLine($"{DebugMod.FreeCamKey.Value} FreeCam: {(FreeCamController.IsEnabled ? $"{green}ON{end}" : "OFF")}");

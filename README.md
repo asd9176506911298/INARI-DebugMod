@@ -14,6 +14,7 @@
 | **F4** | TelelportToSavePos |
 | **LShift = F4** | Save Pos |
 | **F5** | One Hit Kill |
+| **F6** | Skip CutScene |
 | **F8** | Save State |
 | **F9** | Load State |
 | **F10** | Free Cam |
