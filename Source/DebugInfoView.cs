@@ -34,9 +34,9 @@ namespace DebugMod
             if (_player == null)
             {
                 var gm = GameManager.instance;
-                if (gm != null && gm.playerStateMachine != null)
+                if (gm != null && gm._playerStateMachine != null)
                 {
-                    _player = gm.playerStateMachine.gameObject;
+                    _player = gm._playerStateMachine.gameObject;
                 }
             }
 
@@ -77,11 +77,11 @@ namespace DebugMod
                 }
 
                 // 3. 檢查玩家相關實體是否存在
-                if (_player != null && gm.playerStateMachine != null)
+                if (_player != null && gm._playerStateMachine != null)
                 {
-                    var psm = gm.playerStateMachine;
+                    var psm = gm._playerStateMachine;
                     var runTime = psm.PlayerRunTimeData;
-                    var inputCtrl = psm.inputController;
+                    var inputCtrl = psm.InputController;
 
                     // 取得開關狀態
                     bool infiniteStamina = DebugMod.IsNoCostStaminaEnabled?.Value ?? false;
@@ -93,7 +93,7 @@ namespace DebugMod
                     // 取得數值 (安全存取 runTime)
                     float curSta = runTime.Stamina;
                     float maxSta = runTime.MaxStamina;
-                    int curHp = runTime.playerHp;
+                    int curHp = runTime._hp;
 
                     // 基礎資訊
                     _sb.Append("Stamina: ").Append(staColor).Append(curSta.ToString("F0")).Append("/").Append(maxSta.ToString("F0")).Append("</color>")
@@ -103,8 +103,8 @@ namespace DebugMod
                     Vector3 pos = _player.transform.position;
                     _sb.Append("Pos: x:").Append(pos.x.ToString("F2")).Append(", y:").AppendLine(pos.y.ToString("F2"));
 
-                    Vector2 vel = psm.velocity;
-                    Vector2 walVel = psm.wallClimbJumpVelocity;
+                    Vector2 vel = psm._velocity;
+                    Vector2 walVel = psm._wallClimbJumpVelocity;
                     _sb.Append("Vel: x:").Append(vel.x.ToString("F2")).Append(", y:").AppendLine(vel.y.ToString("F2"));
                     _sb.Append("WallJump: x:").Append(walVel.x.ToString("F2")).Append(", y:").AppendLine(walVel.y.ToString("F2"));
 
@@ -159,7 +159,7 @@ namespace DebugMod
                     _sb.AppendLine($"{DebugMod.NoDecreaseHpKey.Value} NoDecreaseHp: {(DebugMod.IsNoDecreaseHpEnabled.Value ? $"{green}ON{end}" : "OFF")}");
                     _sb.AppendLine($"{DebugMod.TeleportToSavePosKey.Value} TeleportToSavePos (LCtrl+{DebugMod.TeleportToSavePosKey.Value}: Save)");
                     _sb.AppendLine($"{DebugMod.OHKKey.Value} OHK: {(DebugMod.IsOHKEnabeld.Value ? $"{green}ON{end}" : "OFF")}");
-                    _sb.AppendLine($"{DebugMod.ToggleSkipKey.Value} IsSkipCutScene: {(DebugMod.IsSkip.Value ? $"{green}ON{end}" : "OFF")}");
+                    //_sb.AppendLine($"{DebugMod.ToggleSkipKey.Value} IsSkipCutScene: {(DebugMod.IsSkip.Value ? $"{green}ON{end}" : "OFF")}");
                     _sb.AppendLine($"{DebugMod.SaveStateKey.Value} SaveState");
                     _sb.AppendLine($"{DebugMod.LoadStateKey.Value} LoadState  (LCtrl+{DebugMod.LoadStateKey.Value}) IsResetScene: {(DebugMod.IsLoadStateResetScene.Value ? $"{green}ON{end}" : "OFF")}");
                     _sb.AppendLine($"{DebugMod.FreeCamKey.Value} FreeCam: {(FreeCamController.IsEnabled ? $"{green}ON{end}" : "OFF")}");

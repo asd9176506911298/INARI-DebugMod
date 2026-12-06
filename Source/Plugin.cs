@@ -91,7 +91,7 @@ public class DebugMod : BaseUnityPlugin
             if (GameManager.instance?.DataManager?.OutGameData != null)
             {
                 string currentScene = GameManager.instance.DataManager.OutGameData.CurrentSceneName;
-                Vector3 pos = GameManager.instance.playerStateMachine.transform.position;
+                Vector3 pos = GameManager.instance._playerStateMachine.transform.position;
                 sceneSavedPositions[currentScene] = pos;
                 DebugMod.Logger.LogInfo($"[SavePos] Scene: {currentScene}, Pos: {pos}");
             }
@@ -105,7 +105,7 @@ public class DebugMod : BaseUnityPlugin
                 string currentScene = GameManager.instance.DataManager.OutGameData.CurrentSceneName;
                 if (sceneSavedPositions.TryGetValue(currentScene, out Vector3 targetPos))
                 {
-                    GameManager.instance.playerStateMachine.transform.position = targetPos;
+                    GameManager.instance._playerStateMachine.transform.position = targetPos;
                     DebugMod.Logger.LogInfo($"[Teleport] To {currentScene} Saved Pos: {targetPos}");
                 }
             }
@@ -125,7 +125,7 @@ public class DebugMod : BaseUnityPlugin
 
         if (Input.GetKeyDown(TelelportToSpawnPointKey.Value))
         {
-            GameManager.instance.SceneTranslationManager.CurrentSceneRoot.TeleportToRespawnPoint();
+            GameManager.instance.PlayerStateMachine.TeleportStartPosition(GameManager.instance.CurrentGameSequenceManager.CurrentSceneRoot);
         }
 
         // --- 時間加速功能 (模仿 SpeedrunTools) ---
@@ -163,8 +163,8 @@ public class DebugMod : BaseUnityPlugin
         // --- 傳送邏輯 ---
         if (Input.GetKey(KeyCode.LeftControl) && Input.GetKeyUp(KeyCode.Mouse0))
         {
-            Vector3 worldPos = GameManager.instance.playerStateMachine.inputController.WorldScreenMousePosition();
-            GameManager.instance.playerStateMachine.transform.position = worldPos;
+            Vector3 worldPos = GameManager.instance._playerStateMachine.InputController.WorldScreenMousePosition();
+            GameManager.instance._playerStateMachine.transform.position = worldPos;
         }
 
         if (Input.GetKeyDown(SaveStateKey.Value))
@@ -172,17 +172,17 @@ public class DebugMod : BaseUnityPlugin
             string saveFilePath = GetSavePath();
             var gm = Singleton<GameManager>.Instance;
             var dm = gm.DataManager;
-            var rt = gm.PlayerStateMachine.PlayerRunTimeData;
+            var rt = gm._playerStateMachine.PlayerRunTimeData;
 
             // 直接更新字典
-            var data = dm.currentInGameSaveData;
-            data["ManualSavedHP"] = rt.PlayerHp;
+            var data = dm._currentInGameSaveData;
+            data["ManualSavedHP"] = rt.Hp;
             data["ManualSavedStamina"] = rt.Stamina;
-            data["PlayerPos"] = gm.playerStateMachine.transform.position;
-            data["faceDirection"] = gm.playerStateMachine.GetFaceDirection();
+            data["PlayerPos"] = gm._playerStateMachine.transform.position;
+            data["faceDirection"] = gm._playerStateMachine.GetFaceDirection();
 
             // 批量保存其餘 Persistence 對象
-            foreach (var dp in dm.DataPersistences)
+            foreach (var dp in dm._dataPersistences)
             {
                 var dict = dp.SaveData();
                 if (dict == null) continue;
@@ -190,7 +190,7 @@ public class DebugMod : BaseUnityPlugin
             }
 
             ES3.Save("InGameData", data, saveFilePath);
-            Logger.LogInfo($"[F8] Saved HP:{rt.PlayerHp}, Stamina:{rt.Stamina:F2}");
+            Logger.LogInfo($"[F8] Saved HP:{rt.Hp}, Stamina:{rt.Stamina:F2}");
         }
 
         if (Input.GetKeyDown(LoadStateKey.Value))
@@ -206,7 +206,7 @@ public class DebugMod : BaseUnityPlugin
 
                 var gm = Singleton<GameManager>.Instance;
                 var loadedData = ES3.Load("InGameData", saveFilePath, new Dictionary<string, object>());
-                gm.DataManager.currentInGameSaveData = loadedData;
+                gm.DataManager._currentInGameSaveData = loadedData;
 
                 // 提取數據 (使用模式匹配簡化轉換)
                 float targetS = 90f;
@@ -264,17 +264,17 @@ public class DebugMod : BaseUnityPlugin
         }
 
         // --- 第二階段：玩家初始化 ---
-        while (gm.PlayerStateMachine == null) yield return null;
+        while (gm._playerStateMachine == null) yield return null;
         yield return new WaitForEndOfFrame();
 
-        gm.PlayerStateMachine.OnTeleport(pos);
-        gm.PlayerStateMachine.transform.position = pos;
+        gm._playerStateMachine.OnTeleport(pos);
+        gm._playerStateMachine.transform.position = pos;
 
         // 恢復遊戲環境
         gm.UpdateStreamScenes();
         gm.TimeManager.SetTimeScale(1f);
         stm.IsLoadingScene = false;
-        gm.InputManager.EnablePlayerControlsIfNeeded(stm.CurrentSceneRoot);
+        //gm.InputManager.EnablePlayerControlsIfNeeded(stm.CurrentSceneRoot);
 
         // --- 第三階段：數值守護鎖 (Duration: 1.0s) ---
         // 這部分取代了 ExecuteAfterReload，確保數值不會被載入後的 Start() 覆蓋
@@ -288,16 +288,16 @@ public class DebugMod : BaseUnityPlugin
 
         //Logger.LogInfo($"[ValueLock] Locking stats for {duration}s");
 
-        gm.playerStateMachine.Flip(faceDirection); // 放哪裡
+        gm._playerStateMachine.Flip(faceDirection); // 放哪裡
 
         while (timer < duration)
         {
-            if (gm.PlayerStateMachine?.PlayerRunTimeData != null)
+            if (gm._playerStateMachine?.PlayerRunTimeData != null)
             {
-                var rt = gm.PlayerStateMachine.PlayerRunTimeData;
+                var rt = gm._playerStateMachine.PlayerRunTimeData;
                 
                 // 檢查是否需要同步 (增加微小容差防止過度運算)
-                if (rt.PlayerHp != targetHp || Mathf.Abs(rt.Stamina - targetStam) > 0.05f)
+                if (rt.Hp != targetHp || Mathf.Abs(rt.Stamina - targetStam) > 0.05f)
                 {
                     rt.Stamina = targetStam;
                     rt.SetPlayerHp(targetHp);

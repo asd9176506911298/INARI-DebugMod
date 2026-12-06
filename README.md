@@ -14,7 +14,6 @@
 | **F4** | TelelportToSavePos |
 | **LShift = F4** | Save Pos |
 | **F5** | One Hit Kill |
-| **F6** | Skip Tutorial,CutScene |
 | **F8** | Save State |
 | **F9** | Load State |
 | **F10** | Free Cam |
@@ -24,7 +23,6 @@
 | **LCtrl + F11** | Choose ColliderView Layer |
 | **LCtrl + Wheel** | Zoom In/Out |
 | **F12** | TeleportToSpawnPoint |
-| **~ (Tilde)** | Developer UI |
 | **- / +** | Slowdown / Speedup |
 | **Alpha 0** | Reset speed to default |
 | **RShift** | Speedup by 2x while holding |
