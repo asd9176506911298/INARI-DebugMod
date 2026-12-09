@@ -1,8 +1,8 @@
 # Inari-DebugMod
 
 # Install BepinEx
-- https://github.com/BepInEx/BepInEx/releases/tag/v5.4.23.4
-- BepInEx_win_x64_5.4.23.4.zip
+- https://github.com/BepInEx/BepInEx/releases/latest
+- BepInEx_win_x64_5.x.xx.x.zip
 
 # Key
 
